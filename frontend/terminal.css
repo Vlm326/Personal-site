@@ -86,7 +86,7 @@ html.boot-pending .boot {
     padding: 22px;
     background: var(--bg);
     position: relative;
-    overflow: hidden
+    overflow: clip
 }
 
 .crt-shell__glass,
@@ -238,7 +238,7 @@ html.boot-pending .boot {
 }
 
 .ascii-name {
-    font: clamp(8px, 1.1vw, 16px)/1.05 "Share Tech Mono", monospace;
+    font: clamp(7px, .9vw, 13px)/1.05 "Share Tech Mono", monospace;
     color: var(--green);
     text-shadow: 0 0 9px var(--green);
     margin: 22px 0 17px;
@@ -332,9 +332,7 @@ html.boot-pending .boot {
 }
 
 .terminal-button:hover,
-.terminal-button:focus,
-.menu a:hover,
-.menu a:focus {
+.terminal-button:focus {
     background: var(--green);
     color: var(--bg);
     box-shadow: 0 0 14px var(--glow);
@@ -390,7 +388,11 @@ html.boot-pending .boot {
     padding: 13px 18px;
     display: flex;
     align-items: center;
-    gap: 30px
+    gap: 30px;
+    position: sticky;
+    top: 10px;
+    z-index: 11;
+    background: var(--screen);
 }
 
 .menu__items {
@@ -405,14 +407,34 @@ html.boot-pending .boot {
     color: var(--green-2)
 }
 
+.menu a:hover,
+.menu a:focus-visible {
+    background: rgba(0, 255, 102, .05);
+    color: var(--green);
+}
+
 .menu a b {
     color: var(--dim);
     margin-right: 5px
 }
 
+.menu a[aria-current="location"] {
+    background: rgba(0, 255, 102, .07);
+    color: var(--green);
+    box-shadow: inset 0 -1px 0 rgba(0, 255, 102, .45);
+}
+
+.menu a[aria-current="location"] b {
+    color: var(--green-2);
+}
+
+.screen section[id] {
+    scroll-margin-top: calc(var(--navigation-height, 100px) + 24px);
+}
+
 .dashboard-grid {
     display: grid;
-    grid-template-columns: 1.1fr .9fr 1.15fr;
+    grid-template-columns: 1.1fr 1.15fr;
     gap: 13px;
     margin-top: 13px
 }
@@ -1144,7 +1166,7 @@ progress::-webkit-progress-value {
     }
 
     .ascii-name {
-        font-size: clamp(5px, 1.5vw, 12px);
+        font-size: clamp(4.5px, 1.25vw, 10px);
     }
 
     .footer {
@@ -1519,6 +1541,34 @@ summary:focus-visible {
     font-size: 13px;
 }
 
+.repository-viewport {
+    max-height: min(520px, 65vh);
+    overflow-y: auto;
+    scrollbar-color: var(--line) var(--bg);
+    scrollbar-gutter: stable;
+    padding: 6px;
+}
+
+.repository-viewport:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+}
+
+.repository-viewport .project-grid {
+    margin-top: 0;
+}
+
+.repository-more {
+    display: block;
+    margin: 16px auto 6px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.repository-more[hidden] {
+    display: none;
+}
+
 .achievement-list .project-details {
     display: block;
     margin-top: 8px;
@@ -1683,4 +1733,208 @@ html.effects-off .contact-card:focus {
     #projectGrid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+}
+
+/* Flat TUI skin. CRT rules and saved phosphor themes remain independent. */
+.style-toggle {
+    background: transparent;
+    cursor: pointer;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.effects-toggle[hidden],
+html.style-tui .effects-toggle {
+    display: none;
+}
+
+html.style-tui {
+    --bg: #0a0a0a;
+    --screen: #141414;
+    --green: #fab283;
+    --green-2: #fab283;
+    --line: #323232;
+    --dim: #a3a3a3;
+    --glow: transparent;
+    --tui-text: #eeeeee;
+    --tui-success: #7fd88f;
+    color: var(--tui-text);
+    font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+html.style-tui *,
+html.style-tui *::before,
+html.style-tui *::after {
+    animation: none !important;
+    transition: none !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    border-color: var(--line);
+    border-radius: 0;
+}
+
+html.style-tui body {
+    background: var(--bg);
+    color: var(--tui-text);
+    font-size: 14px;
+    letter-spacing: 0;
+    line-height: 1.6;
+}
+
+html.style-tui .screen,
+html.style-tui .project-dialog {
+    filter: none;
+}
+
+html.style-tui .crt-shell__glass,
+html.style-tui .crt-shell__noise,
+html.style-tui .terminal-box::before,
+html.style-tui .boot {
+    display: none;
+}
+
+html.style-tui .reveal {
+    opacity: 1;
+    transform: none;
+}
+
+html.style-tui .terminal-box {
+    background: var(--screen);
+    border-color: transparent;
+}
+
+html.style-tui .topbar,
+html.style-tui .menu,
+html.style-tui .footer {
+    border-color: var(--line);
+}
+
+html.style-tui .topbar__brand,
+html.style-tui .hero__name {
+    font-family: inherit;
+    letter-spacing: -.04em;
+    color: var(--tui-text);
+}
+
+html.style-tui .topbar__brand {
+    font-size: 25px;
+}
+
+html.style-tui .hero__name {
+    font-size: clamp(23px, 2.4vw, 34px);
+    line-height: 1.3;
+}
+
+html.style-tui .ascii-name {
+    color: var(--dim);
+}
+
+html.style-tui .hero__copy,
+html.style-tui .about-panel p,
+html.style-tui .project-card p,
+html.style-tui .achievement-list p,
+html.style-tui .project-dialog__body p,
+html.style-tui .prompt-list {
+    color: var(--tui-text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.8;
+    letter-spacing: 0;
+}
+
+html.style-tui .section-heading,
+html.style-tui .panel-title,
+html.style-tui .eyebrow,
+html.style-tui .subheading {
+    color: var(--dim);
+    letter-spacing: .02em;
+}
+
+html.style-tui .project-card,
+html.style-tui .achievement-list article,
+html.style-tui .contact-card,
+html.style-tui .cv-dropdown__menu,
+html.style-tui .project-dialog {
+    background: #1e1e1e;
+    border: 1px solid var(--line);
+    color: var(--tui-text);
+}
+
+html.style-tui .project-card__top h3,
+html.style-tui .achievement-title h3,
+html.style-tui .contact-card__value,
+html.style-tui .project-dialog h2 {
+    color: var(--tui-text);
+}
+
+html.style-tui .project-card:hover,
+html.style-tui .contact-card:hover,
+html.style-tui .contact-card:focus {
+    transform: none;
+    border-color: var(--green);
+}
+
+html.style-tui a,
+html.style-tui .project-details {
+    color: var(--green);
+}
+
+html.style-tui .menu a:hover,
+html.style-tui .menu a:focus-visible,
+html.style-tui .menu a[aria-current="location"] {
+    background: rgba(250, 178, 131, .07);
+    color: var(--green);
+}
+
+html.style-tui .menu a[aria-current="location"] {
+    text-decoration: underline;
+    text-decoration-color: rgba(250, 178, 131, .45);
+    text-underline-offset: 7px;
+}
+
+html.style-tui .terminal-button:hover,
+html.style-tui .terminal-button:focus,
+html.style-tui .language-toggle:hover,
+html.style-tui .language-toggle:focus-visible,
+html.style-tui .cv-dropdown__menu a:hover,
+html.style-tui .cv-dropdown__menu a:focus {
+    background: var(--green);
+    color: var(--bg);
+}
+
+html.style-tui .live-value,
+html.style-tui .terminal-input label {
+    color: var(--tui-success);
+}
+
+html.style-tui .status-dot,
+html.style-tui .pulse,
+html.style-tui .mem-bar span {
+    background: var(--tui-success);
+}
+
+html.style-tui .terminal-output {
+    color: var(--tui-text);
+    scrollbar-color: var(--line) var(--screen);
+}
+
+html.style-tui .terminal-input {
+    background: #1e1e1e;
+    padding: 14px;
+    margin: 0;
+    border-top: 1px solid var(--line);
+}
+
+html.style-tui .terminal-input input {
+    color: var(--tui-text);
+    caret-color: var(--green);
+}
+
+html.style-tui .fake-cursor {
+    background: var(--green);
+}
+
+html.style-tui .project-card__tags,
+html.style-tui .about-panel .dim {
+    color: var(--dim);
 }

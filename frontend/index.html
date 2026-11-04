@@ -59,13 +59,16 @@
         (() => {
             let effects = null;
             let seen = false;
+            let style = 'crt';
             try {
+                style = localStorage.getItem('vlm326-style') === 'tui' ? 'tui' : 'crt';
                 effects = localStorage.getItem('vlm326-effects');
                 seen = localStorage.getItem('vlm326-intro-seen') === '1';
             } catch {}
             const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            document.documentElement.classList.toggle('style-tui', style === 'tui');
             if (effects === 'off' || reduced) document.documentElement.classList.add('effects-off');
-            if (!seen && effects !== 'off' && !reduced) document.documentElement.classList.add('boot-pending');
+            if (style === 'crt' && !seen && effects !== 'off' && !reduced) document.documentElement.classList.add('boot-pending');
             // A failed application script must never leave the introduction blocking the page.
             setTimeout(() => {
                 document.documentElement.classList.remove('boot-pending');
@@ -98,6 +101,8 @@
                         class="clock-group"><b>SPB</b><span id="clock">00:00:00</span></span><span
                         class="clock-group hide-small"><b>UTC</b><span id="clockUtc">00:00:00</span></span><span
                         class="clock-group hide-small"><b>TYO</b><span id="clockTokyo">00:00:00</span></span>
+                    <button class="terminal-button style-toggle" id="styleToggle" type="button" aria-pressed="false"
+                        aria-label="Switch to TUI style">[ STYLE: CRT ]</button>
                     <button class="terminal-button effects-toggle" id="effectsToggle" type="button" aria-pressed="true"
                         aria-label="Visual effects" data-i18n-aria-label="effects.label">[ EFFECTS: ON ]</button>
                     <button class="language-toggle" id="languageToggle" type="button" aria-label="Switch to Russian"
@@ -117,8 +122,7 @@
   ▒▒▒█████▒    ▒███      █ ▒███      ▒███  ███   ▒███ ███      █▒███   ▒███
     ▒▒███      ███████████ █████     █████▒▒████████ ▒██████████▒▒████████ 
      ▒▒▒      ▒▒▒▒▒▒▒▒▒▒▒ ▒▒▒▒▒     ▒▒▒▒▒  ▒▒▒▒▒▒▒▒  ▒▒▒▒▒▒▒▒▒▒  ▒▒▒▒▒▒▒▒  
-                                                                           
-                                                                           
+
                                                                            </pre>
                     <h1 class="hero__name" data-i18n="hero.name">Vladislav Moroz — VLM326</h1>
                     <p class="hero__role" data-i18n-html="hero.role">STUDENT <span>/</span> RUST <span>/</span> LINUX</p>
@@ -169,13 +173,13 @@
                 <div class="panel-title" data-i18n="menu.title">COMMAND INDEX</div>
                 <div class="menu__items">
                     <a href="#about"><b>[1]</b> <span data-i18n="menu.about">ABOUT</span></a>
-                    <a href="#projects"><b>[2]</b> <span data-i18n="menu.projects">PROJECTS</span></a>
-                    <a href="#skills"><b>[4]</b> <span data-i18n="menu.skills">SKILLS</span></a>
+                    <a href="#skills"><b>[2]</b> <span data-i18n="menu.skills">SKILLS</span></a>
+                    <a href="#projects"><b>[3]</b> <span data-i18n="menu.projects">PROJECTS</span></a>
+                    <a href="#contact"><b>[4]</b> <span data-i18n="menu.contact">CONTACT</span></a>
                     <a href="#activity"><b>[5]</b> <span data-i18n="menu.activity">ACTIVITY</span></a>
                     <a href="#hostSystem"><b>[6]</b> <span data-i18n="menu.host">HOST</span></a>
                     <a href="#achievements"><b>[7]</b> <span data-i18n="menu.experience">EXPERIENCE</span></a>
-                    <a href="#contact"><b>[8]</b> <span data-i18n="menu.contact">CONTACT</span></a>
-                    <a href="#terminal"><b>[9]</b> <span data-i18n="menu.terminal">TERMINAL</span></a>
+                    <a href="#terminal"><b>[8]</b> <span data-i18n="menu.terminal">TERMINAL</span></a>
                 </div>
             </nav>
 
@@ -196,22 +200,8 @@
                     </div>
                 </section>
 
-                <section class="panel monitor terminal-box" aria-label="Activity" data-i18n-aria-label="monitor.title">
-                    <h2 class="panel-title" data-i18n="monitor.title">[02] ACTIVITY</h2>
-                    <div class="monitor-grid">
-                        <div><span data-i18n="monitor.githubActivity">GITHUB ACTIVITY</span><b id="monitorActivity" data-i18n="status.syncing">SYNCING</b></div>
-                        <div><span data-i18n="monitor.lastCommit">LAST COMMIT</span><b id="lastCommit">--</b></div>
-                        <div><span data-i18n="monitor.contributions">CONTRIBUTIONS</span><b id="contributions" data-i18n="status.publicFeed">PUBLIC FEED</b></div>
-                        <div><span data-i18n="stats.repositories">REPOSITORIES</span><b id="monitorRepos">--</b></div>
-                        <div><span data-i18n="stats.apiCache">API CACHE</span><b id="monitorCache" data-i18n="status.cold">COLD</b></div>
-                        <div><span data-i18n="monitor.uptime">UPTIME</span><b id="uptime">000:00:00:00</b></div>
-                    </div>
-                    <div class="monitor__readout"><span data-i18n="monitor.remote">REMOTE: github.com/Vlm326</span><strong
-                            id="monitorSync" data-i18n="status.waiting">WAITING</strong></div>
-                </section>
-
                 <section class="panel terminal-box about-panel">
-                    <h2 class="panel-title" data-i18n="about.title">[03] ABOUT.TXT</h2>
+                    <h2 class="panel-title" data-i18n="about.title">[02] ABOUT.TXT</h2>
                     <p data-i18n="about.copy">I am Vladislav Moroz, a software engineering student at SPbU. I build Rust tools and contribute to open source. I enjoy understanding how algorithms work and putting them into practice.</p>
                     <p class="dim" data-i18n="about.exploring">Currently exploring:</p>
                     <ul class="prompt-list">
@@ -222,7 +212,7 @@
             </div>
 
             <section class="section-block terminal-box" id="projects">
-                <div class="section-heading"><h2 data-i18n="projects.title">[04] SELECTED PROJECTS</h2><span class="dim" data-i18n="projects.selection">HAND-PICKED / 04</span></div>
+                <div class="section-heading"><h2 data-i18n="projects.title">[03] SELECTED PROJECTS</h2><span class="dim" data-i18n="projects.selection">HAND-PICKED / 04</span></div>
                 <p class="section-intro" data-i18n="projects.intro">Selected projects and open-source contributions. Open a card to learn about the task and implementation.</p>
                 <div class="project-grid" id="projectGrid">
                     <article class="project-card">
@@ -258,20 +248,57 @@
                         <button class="sort-button is-active" aria-pressed="true" data-sort="stars" data-i18n="projects.sortStars">[★ STARS]</button>
                         <button class="sort-button" aria-pressed="false" data-sort="updated" data-i18n="projects.sortUpdated">[↻ UPDATED]</button>
                     </div>
-                    <div class="project-grid" id="repoGrid"></div>
+                    <div class="repository-viewport" id="repoViewport" role="region" tabindex="0"
+                        aria-label="GitHub repository catalog" data-i18n-aria-label="projects.catalog">
+                        <div class="project-grid" id="repoGrid"></div>
+                        <button type="button" class="terminal-button repository-more" id="repoMore" hidden
+                            aria-controls="repoGrid" data-i18n="projects.loadMore">[ LOAD MORE ]</button>
+                    </div>
+                    <p class="dim catalog-count" id="repoProgress" aria-live="polite"></p>
                 </details>
             </section>
 
+            <section class="section-block terminal-box" id="contact">
+                    <div class="section-heading"><h2 data-i18n="contact.title">[04] CONTACT</h2><span class="dim" data-i18n="contact.response">RESPONSE TIME
+                        ~24H</span></div>
+                <div class="contact-grid">
+                    <a class="contact-card contact-card--primary" href="https://t.me/VLM326" target="_blank"
+                        rel="noreferrer">
+                        <span class="contact-card__label" data-i18n="contact.telegram">TELEGRAM</span>
+                        <span class="contact-card__value">@VLM326</span>
+                        <span class="contact-card__link" data-i18n="contact.open">[ OPEN ↗ ]</span>
+                    </a>
+                    <a class="contact-card" href="mailto:morozvv75@gmail.com">
+                        <span class="contact-card__label" data-i18n="contact.email">EMAIL // DIRECT</span>
+                        <span class="contact-card__value">morozvv75@gmail.com</span>
+                        <span class="contact-card__link" data-i18n="contact.writeMail">[ WRITE MAIL ↗ ]</span>
+                    </a>
+                </div>
+            </section>
+
             <div class="lower-grid">
+                <section class="section-block monitor terminal-box" aria-label="Activity" data-i18n-aria-label="monitor.title">
+                    <h2 class="panel-title" data-i18n="monitor.title">[05] ACTIVITY</h2>
+                    <div class="monitor-grid">
+                        <div><span data-i18n="monitor.githubActivity">GITHUB ACTIVITY</span><b id="monitorActivity" data-i18n="status.syncing">SYNCING</b></div>
+                        <div><span data-i18n="monitor.lastCommit">LAST COMMIT</span><b id="lastCommit">--</b></div>
+                        <div><span data-i18n="monitor.contributions">CONTRIBUTIONS</span><b id="contributions" data-i18n="status.publicFeed">PUBLIC FEED</b></div>
+                        <div><span data-i18n="stats.repositories">REPOSITORIES</span><b id="monitorRepos">--</b></div>
+                        <div><span data-i18n="stats.apiCache">API CACHE</span><b id="monitorCache" data-i18n="status.cold">COLD</b></div>
+                        <div><span data-i18n="monitor.uptime">UPTIME</span><b id="uptime">000:00:00:00</b></div>
+                    </div>
+                    <div class="monitor__readout"><span data-i18n="monitor.remote">REMOTE: github.com/Vlm326</span><strong
+                            id="monitorSync" data-i18n="status.waiting">WAITING</strong></div>
+                </section>
                 <section class="section-block terminal-box" id="activity">
-                    <div class="section-heading"><h2 data-i18n="activity.title">[05] ACTIVITY LOG</h2><span class="dim" data-i18n="activity.feed">GITHUB FEED</span>
+                    <div class="section-heading"><h2 data-i18n="activity.title">[06] ACTIVITY LOG</h2><span class="dim" data-i18n="activity.feed">GITHUB FEED</span>
                     </div>
                     <div class="activity" id="activityFeed">
                         <p data-i18n="activity.waiting">WAITING FOR PUBLIC EVENTS...</p>
                     </div>
                 </section>
                 <section class="section-block terminal-box" id="hostSystem">
-                    <div class="section-heading"><h2 data-i18n="host.title">[06] HOST SYSTEM</h2><span class="dim" id="hostSync" data-i18n="status.linking">LINKING ...</span></div>
+                    <div class="section-heading"><h2 data-i18n="host.title">[07] HOST SYSTEM</h2><span class="dim" id="hostSync" data-i18n="status.linking">LINKING ...</span></div>
                     <div class="key-value">
                         <p><span data-i18n="host.os">OS</span><b id="hostOs">--</b></p>
                         <p><span data-i18n="host.kernel">KERNEL</span><b id="hostKernel">--</b></p>
@@ -283,7 +310,7 @@
                     <div class="subheading" data-i18n="host.info">HOST INFO</div>
                 </section>
                 <section class="section-block terminal-box achievements" id="achievements">
-                    <div class="section-heading"><h2 data-i18n="experience.title">[07] MORE WORK &amp; OPEN SOURCE</h2><span class="dim" data-i18n="experience.selected">SELECTED ITEMS</span>
+                    <div class="section-heading"><h2 data-i18n="experience.title">[08] MORE WORK &amp; OPEN SOURCE</h2><span class="dim" data-i18n="experience.selected">SELECTED ITEMS</span>
                     </div>
                     <div class="achievement-list">
                         <article>
@@ -316,24 +343,6 @@
                     </div>
                 </section>
             </div>
-
-            <section class="section-block terminal-box" id="contact">
-                    <div class="section-heading"><h2 data-i18n="contact.title">[08] CONTACT</h2><span class="dim" data-i18n="contact.response">RESPONSE TIME
-                        ~24H</span></div>
-                <div class="contact-grid">
-                    <a class="contact-card contact-card--primary" href="https://t.me/VLM326" target="_blank"
-                        rel="noreferrer">
-                        <span class="contact-card__label" data-i18n="contact.telegram">TELEGRAM</span>
-                        <span class="contact-card__value">@VLM326</span>
-                        <span class="contact-card__link" data-i18n="contact.open">[ OPEN ↗ ]</span>
-                    </a>
-                    <a class="contact-card" href="mailto:morozvv75@gmail.com">
-                        <span class="contact-card__label" data-i18n="contact.email">EMAIL // DIRECT</span>
-                        <span class="contact-card__value">morozvv75@gmail.com</span>
-                        <span class="contact-card__link" data-i18n="contact.writeMail">[ WRITE MAIL ↗ ]</span>
-                    </a>
-                </div>
-            </section>
 
             <section class="terminal-window terminal-box" id="terminal">
                 <div class="terminal-window__bar"><h2 data-i18n="terminal.title">[09] TERMINAL</h2><span class="dim" data-i18n="terminal.helpHint">type 'help' for commands</span></div>

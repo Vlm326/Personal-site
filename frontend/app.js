@@ -52,6 +52,8 @@ let history = [];
 let historyIndex = 0;
 let github = { repos: fallbackRepos, user: null, events: [] };
 let activeSort = 'stars';
+const repoBatchSize = 6;
+let renderedRepoCount = 0;
 let hostInfo = {};
 let currentLanguage = 'en';
 let githubStatus = 'syncing';
@@ -63,8 +65,15 @@ const translations = {
     'effects.on': '[ EFFECTS: ON ]',
     'effects.off': '[ EFFECTS: OFF ]',
     'effects.label': 'Visual effects',
+    'style.crt': '[ STYLE: CRT ]',
+    'style.tui': '[ STYLE: TUI ]',
+    'style.switchTui': 'Switch to TUI style',
+    'style.switchCrt': 'Switch to CRT style',
+    'command.themeTui': ['TUI uses a fixed graphite and peach palette.', 'Switch to CRT in the header to use green, amber, or white themes.'],
     'projects.intro': 'Selected projects and open-source contributions. Open a card to learn about the task and implementation.',
     'projects.catalog': 'GitHub repository catalog',
+    'projects.loadMore': '[ LOAD MORE ]',
+    'projects.progress': '{shown} of {total} repositories shown',
     'projects.selection': 'HAND-PICKED / 04',
     'projects.details': '[ PROJECT DETAILS + ]',
     'project.close': '[ CLOSE × ]',
@@ -92,23 +101,23 @@ const translations = {
     'profile.title': '[01] PROFILE', 'profile.hostname': 'HOSTNAME', 'profile.hostnameValue': 'portfolio',
     'profile.user': 'USER', 'profile.shell': 'SHELL', 'profile.os': 'OS', 'profile.editor': 'EDITOR',
     'profile.location': 'LOCATION', 'profile.locationValue': 'Saint Petersburg', 'profile.skills': 'SKILLS / TOOLS',
-    'monitor.title': '[02] ACTIVITY', 'monitor.githubActivity': 'GITHUB ACTIVITY', 'monitor.lastCommit': 'LAST PUSH',
+    'monitor.title': '[05] ACTIVITY', 'monitor.githubActivity': 'GITHUB ACTIVITY', 'monitor.lastCommit': 'LAST PUSH',
     'monitor.contributions': 'CONTRIBUTIONS', 'monitor.uptime': 'UPTIME', 'monitor.remote': 'REMOTE: github.com/Vlm326',
-    'about.title': '[03] ABOUT.TXT',
+    'about.title': '[02] ABOUT.TXT',
     'about.copy': 'I am Vladislav Moroz, a software engineering student at SPbU. I build Rust tools and contribute to open source. I enjoy understanding how algorithms work and putting them into practice.',
     'about.exploring': 'Currently exploring:', 'about.topic1': 'Operating systems, memory management, and system programming', 'about.topic2': 'Data deduplication, hash functions, and similarity search',
-    'projects.title': '[04] SELECTED PROJECTS', 'projects.repositories': 'REPOSITORIES', 'projects.found': 'FOUND',
+    'projects.title': '[03] SELECTED PROJECTS', 'projects.repositories': 'REPOSITORIES', 'projects.found': 'FOUND',
     'projects.sorting': 'Project sorting',
     'projects.sortStars': '[★ STARS]', 'projects.sortUpdated': '[↻ UPDATED]', 'projects.openRepo': '[ OPEN REPO ↗ ]',
     'projects.descriptionFallback': 'A public repository. Source code and documentation are available on GitHub.',
     'projects.localScript': 'A team project for checking and running Lua scripts in a Rust sandbox service.',
     'projects.netAnalysis': 'Graph analysis in Rust: breadth-first search, strongly connected components, and landmark indexing.',
     'projects.rusthon': 'A Python-inspired language built in Rust, from a lexer and parser to an AST interpreter.',
-    'activity.title': '[05] ACTIVITY LOG', 'activity.feed': 'GITHUB FEED',
+    'activity.title': '[06] ACTIVITY LOG', 'activity.feed': 'GITHUB FEED',
     'activity.waiting': 'WAITING FOR PUBLIC EVENTS...', 'activity.empty': 'NO PUBLIC EVENTS AVAILABLE.',
-    'host.title': '[06] HOST SYSTEM', 'host.os': 'OS', 'host.kernel': 'KERNEL', 'host.hostname': 'HOSTNAME',
+    'host.title': '[07] HOST SYSTEM', 'host.os': 'OS', 'host.kernel': 'KERNEL', 'host.hostname': 'HOSTNAME',
     'host.memory': 'MEMORY', 'host.swap': 'SWAP', 'host.info': 'HOST INFO', 'host.memoryUsage': 'Memory usage',
-    'experience.title': '[07] MORE WORK & OPEN SOURCE', 'experience.selected': 'SELECTED PROJECTS', 'experience.contributor': '[ CONTRIBUTOR ]',
+    'experience.title': '[08] MORE WORK & OPEN SOURCE', 'experience.selected': 'SELECTED PROJECTS', 'experience.contributor': '[ CONTRIBUTOR ]',
     'experience.marline': 'Contributed an in-memory posting-list index and Jaccard similarity operations to this Rust deduplication project. The PR was accepted upstream.',
     'experience.merged': '[ MERGED PR ]',
     'experience.rustAnalyzer': 'Added E0121 diagnostics for type-inference placeholders in unsupported contexts, together with tests.',
@@ -117,7 +126,7 @@ const translations = {
     'experience.teamProject': '[ TEAM PROJECT ]',
     'experience.localScript': 'Worked on the Rust sandbox service and the pipeline for checking and executing Lua scripts.',
     'experience.openRepo': '[ OPEN REPO ↗ ]',
-    'contact.title': '[08] CONTACT', 'contact.response': 'TYPICAL RESPONSE: ~24H', 'contact.telegram': 'TELEGRAM',
+    'contact.title': '[04] CONTACT', 'contact.response': 'TYPICAL RESPONSE: ~24H', 'contact.telegram': 'TELEGRAM',
     'contact.open': '[ OPEN ↗ ]', 'contact.email': 'EMAIL // DIRECT', 'contact.writeMail': '[ WRITE EMAIL ↗ ]',
     'terminal.title': '[09] TERMINAL', 'terminal.helpHint': "TYPE 'HELP' FOR COMMANDS", 'terminal.welcome': 'VLM326 TERMINAL v1.0.26',
     'terminal.ready': 'TERMINAL READY.', 'terminal.helpPrompt': "TYPE 'HELP' TO LIST AVAILABLE COMMANDS.",
@@ -162,8 +171,15 @@ const translations = {
     'effects.on': '[ ЭФФЕКТЫ: ВКЛ. ]',
     'effects.off': '[ ЭФФЕКТЫ: ВЫКЛ. ]',
     'effects.label': 'Визуальные эффекты',
+    'style.crt': '[ СТИЛЬ: CRT ]',
+    'style.tui': '[ СТИЛЬ: TUI ]',
+    'style.switchTui': 'Переключить на стиль TUI',
+    'style.switchCrt': 'Переключить на стиль CRT',
+    'command.themeTui': ['TUI использует графитовую палитру с персиковым акцентом.', 'Переключись на CRT в шапке для зелёной, янтарной или белой темы.'],
     'projects.intro': 'Избранные проекты и вклад в open source. Нажми на карточку, чтобы узнать о задаче и реализации.',
     'projects.catalog': 'Каталог репозиториев GitHub',
+    'projects.loadMore': '[ ПОКАЗАТЬ ЕЩЁ ]',
+    'projects.progress': 'Показано {shown} из {total} репозиториев',
     'projects.selection': 'ВЫБРАНО ВРУЧНУЮ / 04',
     'projects.details': '[ О ПРОЕКТЕ + ]',
     'project.close': '[ ЗАКРЫТЬ × ]',
@@ -191,23 +207,23 @@ const translations = {
     'profile.title': '[01] ПРОФИЛЬ', 'profile.hostname': 'ИМЯ УЗЛА', 'profile.hostnameValue': 'портфолио',
     'profile.user': 'ПОЛЬЗОВАТЕЛЬ', 'profile.shell': 'ОБОЛОЧКА', 'profile.os': 'ОС', 'profile.editor': 'РЕДАКТОР',
     'profile.location': 'ГОРОД', 'profile.locationValue': 'Санкт-Петербург', 'profile.skills': 'НАВЫКИ / ИНСТРУМЕНТЫ',
-    'monitor.title': '[02] АКТИВНОСТЬ', 'monitor.githubActivity': 'АКТИВНОСТЬ GITHUB', 'monitor.lastCommit': 'ПОСЛЕДНИЙ PUSH',
+    'monitor.title': '[05] АКТИВНОСТЬ', 'monitor.githubActivity': 'АКТИВНОСТЬ GITHUB', 'monitor.lastCommit': 'ПОСЛЕДНИЙ PUSH',
     'monitor.contributions': 'СОБЫТИЯ', 'monitor.uptime': 'ВРЕМЯ РАБОТЫ', 'monitor.remote': 'УДАЛЁННЫЙ УЗЕЛ: github.com/Vlm326',
-    'about.title': '[03] ОБО МНЕ.TXT',
+    'about.title': '[02] ОБО МНЕ.TXT',
     'about.copy': 'Я Владислав Мороз, студент программной инженерии СПбГУ. Разрабатываю инструменты на Rust и участвую в open source. Мне интересно разбираться в устройстве алгоритмов и применять их на практике.',
     'about.exploring': 'Сейчас изучаю:', 'about.topic1': 'Операционные системы, управление памятью и системное программирование', 'about.topic2': 'Дедупликацию данных, хеш-функции и поиск похожих объектов',
-    'projects.title': '[04] ИЗБРАННЫЕ ПРОЕКТЫ', 'projects.repositories': 'РЕПОЗИТОРИИ', 'projects.found': 'НАЙДЕНО',
+    'projects.title': '[03] ИЗБРАННЫЕ ПРОЕКТЫ', 'projects.repositories': 'РЕПОЗИТОРИИ', 'projects.found': 'НАЙДЕНО',
     'projects.sorting': 'Сортировка проектов',
     'projects.sortStars': '[★ ЗВЁЗДЫ]', 'projects.sortUpdated': '[↻ ОБНОВЛЕНИЕ]', 'projects.openRepo': '[ ОТКРЫТЬ РЕПОЗИТОРИЙ ↗ ]',
     'projects.descriptionFallback': 'Публичный репозиторий. Исходный код и документация доступны на GitHub.',
     'projects.localScript': 'Командный проект для проверки и выполнения Lua-скриптов в сервисе-песочнице на Rust.',
     'projects.netAnalysis': 'Анализ графов на Rust: поиск в ширину, сильно связные компоненты и индексация по ориентирам.',
     'projects.rusthon': 'Язык в духе Python, написанный на Rust: от лексера и парсера до интерпретатора AST.',
-    'activity.title': '[05] ЛЕНТА АКТИВНОСТИ', 'activity.feed': 'ЛЕНТА GITHUB',
+    'activity.title': '[06] ЛЕНТА АКТИВНОСТИ', 'activity.feed': 'ЛЕНТА GITHUB',
     'activity.waiting': 'ОЖИДАНИЕ ПУБЛИЧНЫХ СОБЫТИЙ...', 'activity.empty': 'НЕТ ПУБЛИЧНЫХ СОБЫТИЙ.',
-    'host.title': '[06] СИСТЕМА СЕРВЕРА', 'host.os': 'ОС', 'host.kernel': 'ЯДРО', 'host.hostname': 'ИМЯ УЗЛА',
+    'host.title': '[07] СИСТЕМА СЕРВЕРА', 'host.os': 'ОС', 'host.kernel': 'ЯДРО', 'host.hostname': 'ИМЯ УЗЛА',
     'host.memory': 'ПАМЯТЬ', 'host.swap': 'SWAP', 'host.info': 'СВЕДЕНИЯ О СЕРВЕРЕ', 'host.memoryUsage': 'Использование памяти',
-    'experience.title': '[07] ДРУГИЕ РАБОТЫ И OPEN SOURCE', 'experience.selected': 'ОСНОВНЫЕ РАБОТЫ', 'experience.contributor': '[ УЧАСТНИК ПРОЕКТА ]',
+    'experience.title': '[08] ДРУГИЕ РАБОТЫ И OPEN SOURCE', 'experience.selected': 'ОСНОВНЫЕ РАБОТЫ', 'experience.contributor': '[ УЧАСТНИК ПРОЕКТА ]',
     'experience.marline': 'Добавил индекс в памяти на основе posting lists и операции сходства Жаккара в Rust-проект по дедупликации. PR принят в основной проект.',
     'experience.merged': '[ PR ВМЕРЖЕН ]',
     'experience.rustAnalyzer': 'Добавил диагностику E0121 для плейсхолдеров вывода типов в недопустимых контекстах и тесты для неё.',
@@ -216,7 +232,7 @@ const translations = {
     'experience.teamProject': '[ КОМАНДНЫЙ ПРОЕКТ ]',
     'experience.localScript': 'Работал над сервисом-песочницей на Rust и конвейером проверки и выполнения Lua-скриптов.',
     'experience.openRepo': '[ ОТКРЫТЬ РЕПОЗИТОРИЙ ↗ ]',
-    'contact.title': '[08] КОНТАКТЫ', 'contact.response': 'ОБЫЧНО ОТВЕЧАЮ: ~24 Ч', 'contact.telegram': 'TELEGRAM',
+    'contact.title': '[04] КОНТАКТЫ', 'contact.response': 'ОБЫЧНО ОТВЕЧАЮ: ~24 Ч', 'contact.telegram': 'TELEGRAM',
     'contact.open': '[ ОТКРЫТЬ ↗ ]', 'contact.email': 'EMAIL // НАПРЯМУЮ', 'contact.writeMail': '[ НАПИСАТЬ ↗ ]',
     'terminal.title': '[09] ТЕРМИНАЛ', 'terminal.helpHint': "ВВЕДИТЕ 'HELP', ЧТОБЫ УВИДЕТЬ КОМАНДЫ", 'terminal.welcome': 'ТЕРМИНАЛ VLM326 v1.0.26',
     'terminal.ready': 'ТЕРМИНАЛ ГОТОВ.', 'terminal.helpPrompt': "ВВЕДИТЕ 'HELP', ЧТОБЫ УВИДЕТЬ СПИСОК КОМАНД.",
@@ -406,6 +422,7 @@ function applyLanguage(language, persist = true) {
   }
   updateGithubStatus();
   updateEffectsButton();
+  updateStyleButton();
   if (activeProjectId) renderProjectDialog();
 }
 
@@ -480,6 +497,7 @@ const commands = {
   social: () => t('command.contact'),
 
   theme: (arg) => {
+    if (document.documentElement.classList.contains('style-tui')) return t('command.themeTui');
     const theme = arg && themes.includes(arg)
       ? arg
       : themes[(themes.indexOf(currentTheme()) + 1) % themes.length];
@@ -675,6 +693,19 @@ $('#languageToggle').addEventListener('click', () => {
   applyLanguage(currentLanguage === 'ru' ? 'en' : 'ru');
 });
 
+$('.repository-catalog').addEventListener('toggle', (event) => {
+  if (event.currentTarget.open && renderedRepoCount === 0) appendRepositories();
+});
+
+$('#repoViewport').addEventListener('scroll', (event) => {
+  const viewport = event.currentTarget;
+  if (viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 120) {
+    appendRepositories();
+  }
+});
+
+$('#repoMore').addEventListener('click', () => appendRepositories());
+
 const cvDropdown = document.querySelector('.cv-dropdown');
 if (cvDropdown) {
   const summary = cvDropdown.querySelector('summary');
@@ -857,7 +888,30 @@ function renderProjects() {
   $('#projectGrid').innerHTML = featuredProjects.map((project) => projectCard({
     ...project, description: t(project.summary)
   })).join('');
-  $('#repoGrid').innerHTML = sortRepos().map((repo) => {
+  renderedRepoCount = 0;
+  $('#repoGrid').innerHTML = '';
+  $('#repoViewport').scrollTop = 0;
+  $('#projectCount').textContent = github.repos.length;
+  updateRepositoryProgress();
+  if ($('.repository-catalog').open) appendRepositories();
+}
+
+function updateRepositoryProgress() {
+  $('#repoProgress').textContent = t('projects.progress', {
+    shown: renderedRepoCount, total: github.repos.length
+  });
+  const more = $('#repoMore');
+  const finished = renderedRepoCount >= github.repos.length;
+  if (finished && document.activeElement === more) {
+    $('#repoViewport').focus({ preventScroll: true });
+  }
+  more.hidden = finished;
+}
+
+function appendRepositories() {
+  if (!$('.repository-catalog').open || renderedRepoCount >= github.repos.length) return;
+  const batch = sortRepos().slice(renderedRepoCount, renderedRepoCount + repoBatchSize);
+  const cards = batch.map((repo) => {
     const profile = projectProfiles.find((project) => project.id === repo.name.toLowerCase());
     return projectCard({
       id: repo.name.toLowerCase(), name: repo.name,
@@ -866,7 +920,9 @@ function renderProjects() {
       url: repo.html_url
     });
   }).join('');
-  $('#projectCount').textContent = github.repos.length;
+  $('#repoGrid').insertAdjacentHTML('beforeend', cards);
+  renderedRepoCount += batch.length;
+  updateRepositoryProgress();
 }
 
 function renderProjectDialog() {
@@ -980,6 +1036,77 @@ async function fetchSystemInfo() {
 }
 
 // ============================================================
+// CURRENT SECTION NAVIGATION
+// ============================================================
+const navigation = $('.menu');
+const navigationItems = [...document.querySelectorAll('.menu__items a[href^="#"]')]
+  .map((link) => ({ link, section: document.querySelector(link.getAttribute('href')) }))
+  .filter((item) => item.section);
+let activeNavigationItem = null;
+let navigationFramePending = false;
+
+function setActiveNavigation(item) {
+  if (!item || activeNavigationItem === item) return;
+  activeNavigationItem = item;
+  navigationItems.forEach((entry) => {
+    if (entry === item) entry.link.setAttribute('aria-current', 'location');
+    else entry.link.removeAttribute('aria-current');
+  });
+}
+
+function updateNavigation() {
+  const readingLine = navigation.getBoundingClientRect().bottom + 24;
+  let current = navigationItems[0];
+  let closestTop = -Infinity;
+  navigationItems.forEach((item) => {
+    const top = item.section.getBoundingClientRect().top;
+    if (top > readingLine) return;
+    // Side-by-side panels share a row; keep an explicitly selected panel active.
+    if (top > closestTop + 1 ||
+      (Math.abs(top - closestTop) <= 1 && item === activeNavigationItem)) {
+      current = item;
+      closestTop = top;
+    }
+  });
+  if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+    current = navigationItems[navigationItems.length - 1];
+  }
+  setActiveNavigation(current);
+}
+
+function scheduleNavigationUpdate() {
+  if (navigationFramePending) return;
+  navigationFramePending = true;
+  requestAnimationFrame(() => {
+    navigationFramePending = false;
+    updateNavigation();
+  });
+}
+
+function updateNavigationSize() {
+  document.documentElement.style.setProperty('--navigation-height',
+    `${navigation.getBoundingClientRect().height}px`);
+  scheduleNavigationUpdate();
+}
+
+navigationItems.forEach((item) => {
+  item.link.addEventListener('click', () => setActiveNavigation(item));
+});
+window.addEventListener('scroll', scheduleNavigationUpdate, { passive: true });
+window.addEventListener('resize', updateNavigationSize);
+window.addEventListener('hashchange', () => {
+  setActiveNavigation(navigationItems.find((item) =>
+    item.link.getAttribute('href') === window.location.hash));
+  scheduleNavigationUpdate();
+});
+if ('ResizeObserver' in window) {
+  new ResizeObserver(updateNavigationSize).observe(navigation);
+}
+setActiveNavigation(navigationItems.find((item) =>
+  item.link.getAttribute('href') === window.location.hash));
+updateNavigationSize();
+
+// ============================================================
 // SCROLL REVEAL
 // ============================================================
 if (
@@ -1023,6 +1150,21 @@ function updateEffectsButton() {
   $('#effectsToggle').textContent = t(enabled ? 'effects.on' : 'effects.off');
   $('#effectsToggle').setAttribute('aria-pressed', String(enabled));
 }
+
+function updateStyleButton() {
+  const tui = document.documentElement.classList.contains('style-tui');
+  $('#styleToggle').textContent = t(tui ? 'style.tui' : 'style.crt');
+  $('#styleToggle').setAttribute('aria-pressed', String(tui));
+  $('#styleToggle').setAttribute('aria-label', t(tui ? 'style.switchCrt' : 'style.switchTui'));
+  $('#effectsToggle').hidden = tui;
+}
+
+$('#styleToggle').addEventListener('click', () => {
+  const tui = document.documentElement.classList.toggle('style-tui');
+  preferences.setItem('vlm326-style', tui ? 'tui' : 'crt');
+  finishBoot();
+  updateStyleButton();
+});
 
 function finishBoot() {
   const wasVisible = document.documentElement.classList.contains('boot-pending');
