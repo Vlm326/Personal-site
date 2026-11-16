@@ -570,7 +570,7 @@ function print(lines, command = '') {
     output.insertAdjacentHTML('beforeend',
       `<div class="terminal-separator" aria-hidden="true"></div>` +
       `<p class="terminal-command">` +
-        `<span class="dim">VLM326@portfolio:~$</span> ${escapeHtml(command)}` +
+        `<span class="dim">${escapeHtml(terminalPrompt())}</span> ${escapeHtml(command)}` +
       `</p>`
     );
   }
@@ -584,76 +584,6 @@ function print(lines, command = '') {
 
   output.scrollTop = output.scrollHeight;
 }
-
-function runCommand(raw) {
-  const command = raw.trim().toLowerCase();
-  if (!command) return;
-
-  history.push(raw.trim());
-  historyIndex = history.length;
-
-  const [name, argument] = command.split(/\s+/, 2);
-
-  if (name === 'clear') {
-    output.innerHTML = '';
-    return;
-  }
-
-  if (name === 'repo' && argument) {
-    const repo = github.repos.find(
-      (item) => item.name.toLowerCase() === argument
-    );
-    if (repo) {
-      print([`OPENING ${repo.html_url}`], raw);
-      window.open(repo.html_url, '_blank', 'noopener');
-    } else {
-      print([t('command.repoMissing', { name: argument })], raw);
-    }
-    return;
-  }
-
-  if (commands[name]) {
-    print(commands[name](argument), raw);
-  } else {
-    print([
-      t('command.unknown', { name }),
-      t('command.unknownHint')
-    ], raw);
-  }
-}
-
-// ============================================================
-// EVENT LISTENERS — TERMINAL INPUT
-// ============================================================
-$('#terminalForm').addEventListener('submit', (event) => {
-  event.preventDefault();
-  runCommand(input.value);
-  input.value = '';
-});
-
-input.addEventListener('keydown', (event) => {
-  if (event.key === 'ArrowUp') {
-    event.preventDefault();
-    historyIndex = Math.max(0, historyIndex - 1);
-    input.value = history[historyIndex] || '';
-  }
-
-  if (event.key === 'ArrowDown') {
-    event.preventDefault();
-    historyIndex = Math.min(history.length, historyIndex + 1);
-    input.value = history[historyIndex] || '';
-  }
-
-  if (event.key === 'Tab') {
-    event.preventDefault();
-    const match = Object.keys(commands).find(
-      (command) => command.startsWith(input.value.toLowerCase())
-    );
-    if (match) input.value = match;
-  }
-});
-
-$('#terminal').addEventListener('click', () => input.focus());
 
 const fakeCursor = $('.fake-cursor');
 

@@ -1938,3 +1938,20 @@ html.style-tui .project-card__tags,
 html.style-tui .about-panel .dim {
     color: var(--dim);
 }
+
+/* Portfolio shell grows within the page container. */
+.terminal-window__bar { flex-wrap: wrap; gap: 10px; }
+.terminal-window .terminal-output {
+    height: 250px;
+    max-height: none;
+    min-height: 0;
+}
+.terminal-output p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal-window.terminal-expanded {
+    min-height: 0;
+    background: var(--screen);
+}
+/* The resize controller compensates page scroll on each animation frame. */
+html.terminal-resizing { scroll-behavior: auto !important; }
+html.terminal-resizing,
+html.terminal-resizing * { overflow-anchor: none; }
