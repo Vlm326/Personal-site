@@ -12,9 +12,10 @@ use axum::{
     http::{HeaderMap, HeaderValue, StatusCode},
     middleware::{self, Next},
     response::{IntoResponse, Redirect, Response},
-    routing::get,
+    routing::{get, post},
 };
 use reqwest::header::AUTHORIZATION;
+use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 use tower_http::services::ServeDir;
 
@@ -80,6 +81,7 @@ async fn main() {
         )
         .route("/api/languages_by_LOC", get(programming_languages_by_loc))
         .route("/api/system_info", get(get_system_info_endpoint))
+        .route("/api/fractal/tile", post(fractal_tile))
         .fallback_service(ServeDir::new(frontend_dir))
         .layer(middleware::from_fn(canonical_host_redirect))
         .with_state(state);
@@ -90,6 +92,106 @@ async fn main() {
             .await
             .unwrap();
     axum::serve(listener, app).await.unwrap();
+}
+
+const FRACTAL_TILE_SIZE: u32 = 128;
+const FRACTAL_MAX_DIMENSION: u32 = 4096;
+const FRACTAL_MAX_ITERATIONS: u32 = 2000;
+
+#[derive(Deserialize)]
+struct FractalTileRequest {
+    center_real: f64,
+    center_imag: f64,
+    view_width: f64,
+    image_width: u32,
+    image_height: u32,
+    tile_x: u32,
+    tile_y: u32,
+    max_iterations: u32,
+}
+
+#[derive(Serialize)]
+struct FractalTileResponse {
+    x: u32,
+    y: u32,
+    width: u32,
+    height: u32,
+    max_iterations: u32,
+    iterations: Vec<u16>,
+}
+
+async fn fractal_tile(
+    Json(request): Json<FractalTileRequest>,
+) -> Result<Json<FractalTileResponse>, (StatusCode, String)> {
+    let invalid = || {
+        (
+            StatusCode::BAD_REQUEST,
+            "Invalid fractal tile parameters".to_string(),
+        )
+    };
+    if !request.center_real.is_finite()
+        || !request.center_imag.is_finite()
+        || !request.view_width.is_finite()
+        || request.view_width <= 0.0
+        || request.image_width == 0
+        || request.image_height == 0
+        || request.image_width > FRACTAL_MAX_DIMENSION
+        || request.image_height > FRACTAL_MAX_DIMENSION
+        || request.max_iterations == 0
+        || request.max_iterations > FRACTAL_MAX_ITERATIONS
+    {
+        return Err(invalid());
+    }
+
+    let x = request
+        .tile_x
+        .checked_mul(FRACTAL_TILE_SIZE)
+        .ok_or_else(invalid)?;
+    let y = request
+        .tile_y
+        .checked_mul(FRACTAL_TILE_SIZE)
+        .ok_or_else(invalid)?;
+    if x >= request.image_width || y >= request.image_height {
+        return Err(invalid());
+    }
+
+    let width = FRACTAL_TILE_SIZE.min(request.image_width - x);
+    let height = FRACTAL_TILE_SIZE.min(request.image_height - y);
+    let scale = request.view_width / f64::from(request.image_width);
+    let mut iterations = Vec::with_capacity((width * height) as usize);
+
+    for pixel_y in y..y + height {
+        let imag = request.center_imag
+            + (f64::from(pixel_y) - f64::from(request.image_height) / 2.0) * scale;
+        for pixel_x in x..x + width {
+            let real = request.center_real
+                + (f64::from(pixel_x) - f64::from(request.image_width) / 2.0) * scale;
+            iterations.push(mandelbrot_iterations(real, imag, request.max_iterations) as u16);
+        }
+    }
+
+    Ok(Json(FractalTileResponse {
+        x,
+        y,
+        width,
+        height,
+        max_iterations: request.max_iterations,
+        iterations,
+    }))
+}
+
+fn mandelbrot_iterations(real: f64, imag: f64, max_iterations: u32) -> u32 {
+    let (mut z_real, mut z_imag) = (0.0, 0.0);
+    for iteration in 0..max_iterations {
+        let next_real = z_real * z_real - z_imag * z_imag + real;
+        let next_imag = 2.0 * z_real * z_imag + imag;
+        z_real = next_real;
+        z_imag = next_imag;
+        if z_real * z_real + z_imag * z_imag > 4.0 {
+            return iteration;
+        }
+    }
+    max_iterations
 }
 
 async fn canonical_host_redirect(request: Request, next: Next) -> Response {

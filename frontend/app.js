@@ -97,7 +97,7 @@ const translations = {
     'stats.repositories': 'REPOSITORIES', 'stats.followers': 'FOLLOWERS', 'stats.gists': 'PUBLIC GISTS',
     'stats.lastCheck': 'LAST CHECK', 'stats.apiCache': 'API CACHE:',
     'menu.aria': 'Terminal navigation', 'menu.title': 'COMMAND INDEX', 'menu.about': 'ABOUT', 'menu.projects': 'PROJECTS', 'menu.skills': 'SKILLS',
-    'menu.activity': 'ACTIVITY', 'menu.host': 'HOST', 'menu.experience': 'EXPERIENCE', 'menu.contact': 'CONTACT', 'menu.terminal': 'TERMINAL',
+    'menu.activity': 'ACTIVITY', 'menu.host': 'HOST', 'menu.experience': 'EXPERIENCE', 'menu.contact': 'CONTACT', 'menu.terminal': 'TERMINAL', 'menu.fractal': 'FRACTAL LAB ↗',
     'profile.title': '[01] PROFILE', 'profile.hostname': 'HOSTNAME', 'profile.hostnameValue': 'portfolio',
     'profile.user': 'USER', 'profile.shell': 'SHELL', 'profile.os': 'OS', 'profile.editor': 'EDITOR',
     'profile.location': 'LOCATION', 'profile.locationValue': 'Saint Petersburg', 'profile.skills': 'SKILLS / TOOLS',
@@ -148,7 +148,7 @@ const translations = {
       '  whoami       identify user', '  pwd          print working directory', '  ls           list directory',
       '  cat          show profile summary', '  neofetch     display system summary', '  history      show command history',
       '  date         print local date and time', '  uptime       print session uptime', '  social       show social links',
-      '  repo NAME    open a repository', '  theme        cycle display theme', '  exit         close session (visual only)'
+      '  repo NAME    open a repository', '  fractal      open Mandelbrot lab', '  theme        cycle display theme', '  exit         close session (visual only)'
     ],
     'command.about': ["I am Vladislav Moroz.", "Software engineering student at SPbU.", "I write Rust and explore algorithms, deduplication, and hashing."],
     'command.projectsEmpty': ['NO REPOSITORIES AVAILABLE.'],
@@ -203,7 +203,7 @@ const translations = {
     'stats.repositories': 'РЕПОЗИТОРИИ', 'stats.followers': 'ПОДПИСЧИКИ', 'stats.gists': 'ПУБЛИЧНЫЕ GIST',
     'stats.lastCheck': 'ПОСЛЕДНЯЯ ПРОВЕРКА', 'stats.apiCache': 'КЕШ API:',
     'menu.aria': 'Навигация по терминалу', 'menu.title': 'НАВИГАЦИЯ', 'menu.about': 'ОБО МНЕ', 'menu.projects': 'ПРОЕКТЫ', 'menu.skills': 'НАВЫКИ',
-    'menu.activity': 'АКТИВНОСТЬ', 'menu.host': 'СЕРВЕР', 'menu.experience': 'ПРОЕКТЫ И ВКЛАД', 'menu.contact': 'КОНТАКТЫ', 'menu.terminal': 'ТЕРМИНАЛ',
+    'menu.activity': 'АКТИВНОСТЬ', 'menu.host': 'СЕРВЕР', 'menu.experience': 'ПРОЕКТЫ И ВКЛАД', 'menu.contact': 'КОНТАКТЫ', 'menu.terminal': 'ТЕРМИНАЛ', 'menu.fractal': 'ФРАКТАЛ ↗',
     'profile.title': '[01] ПРОФИЛЬ', 'profile.hostname': 'ИМЯ УЗЛА', 'profile.hostnameValue': 'портфолио',
     'profile.user': 'ПОЛЬЗОВАТЕЛЬ', 'profile.shell': 'ОБОЛОЧКА', 'profile.os': 'ОС', 'profile.editor': 'РЕДАКТОР',
     'profile.location': 'ГОРОД', 'profile.locationValue': 'Санкт-Петербург', 'profile.skills': 'НАВЫКИ / ИНСТРУМЕНТЫ',
@@ -254,7 +254,7 @@ const translations = {
       '  whoami       имя пользователя', '  pwd          текущий каталог', '  ls           список файлов',
       '  cat          кратко обо мне', '  neofetch     сведения о системе', '  history      история команд',
       '  date         дата и время', '  uptime       время с начала сессии', '  social       ссылки на профили',
-      '  repo NAME    открыть репозиторий', '  theme        сменить цветовую тему', '  exit         завершить сессию (только визуально)'
+      '  repo NAME    открыть репозиторий', '  fractal      открыть фрактал Мандельброта', '  theme        сменить цветовую тему', '  exit         завершить сессию (только визуально)'
     ],
     'command.about': ["Я Владислав Мороз.", "Студент программной инженерии СПбГУ.", "Пишу на Rust, изучаю алгоритмы, дедупликацию и хеширование."],
     'command.projectsEmpty': ['НЕТ ДОСТУПНЫХ РЕПОЗИТОРИЕВ.'],

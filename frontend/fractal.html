@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#020402">
+  <meta name="description" content="Explore the Mandelbrot set, calculated tile by tile on a Rust server.">
+  <title>Mandelbrot Lab — Vlm326</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+  <script>
+    try { if (localStorage.getItem('vlm326-style') === 'tui') document.documentElement.classList.add('style-tui'); } catch {}
+  </script>
+  <link rel="stylesheet" href="terminal.css">
+  <link rel="stylesheet" href="fractal.css">
+</head>
+<body>
+  <main class="fractal-shell">
+    <header class="fractal-header terminal-box">
+      <a class="terminal-button" href="index.html" id="homeLink">[ ← PORTFOLIO ]</a>
+      <div class="fractal-brand">VLM326 <span>// MANDELBROT LAB</span></div>
+      <button class="language-toggle" id="languageToggle" type="button" aria-label="Switch language">RU</button>
+    </header>
+
+    <section class="fractal-intro terminal-box">
+      <p class="eyebrow" id="eyebrow">[ SERVER-SIDE COMPUTATION / RUST ]</p>
+      <h1 id="title">Mandelbrot set</h1>
+      <p id="description">Every pixel is calculated by the Rust server. Drag to move, scroll to zoom.</p>
+      <div class="fractal-controls">
+        <button class="terminal-button" id="resetButton" type="button">[ RESET VIEW ]</button>
+        <label class="preset-label" for="presetSelect" id="presetLabel">EXPLORE</label>
+        <select class="terminal-button" id="presetSelect">
+          <option value="overview">Overview</option>
+          <option value="seahorse">Seahorse valley</option>
+          <option value="elephant">Elephant valley</option>
+          <option value="spiral">Spiral</option>
+        </select>
+        <label class="palette-label" for="paletteSelect" id="paletteLabel">PALETTE</label>
+        <select class="terminal-button" id="paletteSelect">
+          <option value="spectrum">Spectrum</option>
+          <option value="sunset">Sunset</option>
+          <option value="ice">Ice</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="fractal-view terminal-box" aria-label="Interactive Mandelbrot set">
+      <canvas id="fractalCanvas" aria-label="Mandelbrot fractal. Drag to move and use the mouse wheel to zoom."></canvas>
+      <div class="fractal-status"><span id="status">CONNECTING TO RUST SERVER…</span><span id="coordinates"></span></div>
+    </section>
+    <footer class="fractal-footer"><span id="serverNote">PIXELS COMPUTED ON SERVER // YOU ARE VIEWING SERVER-GENERATED DATA</span><a href="index.html" id="backLink">VLM326.RU ↗</a></footer>
+  </main>
+  <script src="fractal.js" defer></script>
+</body>
+</html>

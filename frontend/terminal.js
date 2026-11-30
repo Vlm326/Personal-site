@@ -63,7 +63,7 @@
     help: '', cd: '[path]', ls: '[path]', pwd: '', cat: '<path>',
     projects: '[--lang rust] [--sort updated|stars]', repo: '<name>', open: '<name>',
     lang: 'ru|en', style: 'tui|crt', effects: 'on|off', goto: 'about|skills|projects|contact|activity|achievements|terminal',
-    cv: 'ru|en', hash: '"text"', demo: 'dedup', clear: '', history: ''
+    cv: 'ru|en', hash: '"text"', demo: 'dedup', fractal: '', clear: '', history: ''
   };
   const descriptions = {
     help: ['List commands and shortcuts', 'Команды и сочетания клавиш'],
@@ -73,7 +73,8 @@
     lang: ['Set language', 'Выбрать язык'], style: ['Set display style', 'Выбрать стиль'],
     effects: ['Toggle effects', 'Переключить эффекты'], goto: ['Jump to section', 'Перейти к разделу'],
     cv: ['Open CV', 'Открыть резюме'], hash: ['Compute SHA-256', 'Вычислить SHA-256'],
-    demo: ['Explore deduplication', 'Демонстрация дедупликации']
+    demo: ['Explore deduplication', 'Демонстрация дедупликации'],
+    fractal: ['Open the Mandelbrot lab', 'Открыть лабораторию фрактала Мандельброта']
   };
   const names = () => [...new Set([...Object.keys(commands), ...Object.keys(usage)])].sort();
   async function execute(name, args) {
@@ -136,6 +137,11 @@
       if (!globalThis.crypto?.subtle) throw new Error(message('SHA-256 requires HTTPS or localhost.', 'SHA-256 требует HTTPS или localhost.'));
       const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(args.join(' ')));
       return ['SHA-256', [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('')];
+    }
+    if (name === 'fractal') {
+      if (args.length) return invalid();
+      window.location.href = 'fractal.html';
+      return [message('Opening the Mandelbrot lab…', 'Открываю лабораторию фрактала Мандельброта…')];
     }
     if (name === 'demo') {
       if (arg !== 'dedup' || args.length !== 1) return invalid();
