@@ -10,3 +10,10 @@ host = "0.0.0.0"
 port = 3000
 # Как часто (в минутах) обновлять кэш данных GitHub через токен.
 refresh_interval_minutes = 60
+
+# Для /magic раскомментируйте секцию после регистрации приложения Яндекс ID.
+# [magic]
+# client_id = "..."
+# client_secret = "..."
+# redirect_uri = "https://vlm326.ru/auth/yandex/callback"
+# seed_key = "..." # Создайте командой openssl rand -hex 32 и сохраните для повторных входов.

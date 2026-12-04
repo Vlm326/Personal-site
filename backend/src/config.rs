@@ -4,6 +4,23 @@ use serde::Deserialize;
 pub struct Config {
     pub github: GithubConfig,
     pub server: ServerConfig,
+    pub magic: Option<MagicConfig>,
+}
+
+#[derive(Clone, Deserialize)]
+pub struct MagicConfig {
+    pub client_id: String,
+    pub client_secret: String,
+    pub redirect_uri: String,
+    pub seed_key: String,
+}
+
+impl std::fmt::Debug for MagicConfig {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("MagicConfig")
+            .finish_non_exhaustive()
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]

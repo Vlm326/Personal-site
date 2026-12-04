@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 mod config;
+mod magic;
 mod system_info_utils;
 
 use axum::{
@@ -71,6 +72,8 @@ async fn main() {
         }
     });
 
+    let magic = magic::router(frontend_dir.join("magic.html"), config.magic)
+        .expect("Некорректная конфигурация [magic]");
     let app = Router::new()
         .route("/api/main", get(fetch_main_data))
         .route("/api/repos", get(fetch_repos))
@@ -83,8 +86,9 @@ async fn main() {
         .route("/api/system_info", get(get_system_info_endpoint))
         .route("/api/fractal/tile", post(fractal_tile))
         .fallback_service(ServeDir::new(frontend_dir))
-        .layer(middleware::from_fn(canonical_host_redirect))
-        .with_state(state);
+        .with_state(state)
+        .merge(magic)
+        .layer(middleware::from_fn(canonical_host_redirect));
 
     println!("Server is running on http://localhost:3000");
     let listener =

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#030809">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex">
+    <title>Personal Constellation — VLM326</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/terminal.css">
+    <link rel="stylesheet" href="/magic.css">
+    <script src="/magic.js" defer></script>
+</head>
+<body class="magic-page">
+    <main class="magic-shell">
+        <header class="magic-nav">
+            <a class="terminal-button magic-home" href="/" data-magic="back">[ ← PORTFOLIO ]</a>
+            <span class="magic-path" aria-hidden="true">VLM326 <span>/</span> MAGIC</span>
+            <button class="language-toggle" id="magicLanguage" type="button" aria-label="Switch to Russian">RU</button>
+        </header>
+
+        <section class="magic-stage" aria-labelledby="magicTitle">
+            <canvas id="magicCanvas" aria-hidden="true"></canvas>
+            <div class="magic-gate">
+                <h1 id="magicTitle" data-magic="title">Personal constellation</h1>
+                <p id="magicStatus" role="status">Connecting to the terminal…</p>
+                <a class="terminal-button magic-login" id="magicLogin" href="/auth/yandex" data-magic="login" hidden>Sign in with Yandex</a>
+                <button class="terminal-button" id="magicRetry" type="button" data-magic="retry" hidden>Try again</button>
+                <noscript><p>Enable JavaScript to view the constellation. / Включите JavaScript, чтобы увидеть созвездие.</p></noscript>
+            </div>
+        </section>
+
+        <footer class="magic-footer" id="magicFooter" hidden>
+            <div>
+                <p id="magicSignal" role="status"></p>
+                <p class="magic-hint" id="magicHint"></p>
+            </div>
+            <div class="magic-actions">
+                <button class="terminal-button" id="magicReplay" type="button" data-magic="replay">[ Replay ]</button>
+                <button class="terminal-button" id="magicLogout" type="button" data-magic="logout">[ Sign out ]</button>
+            </div>
+        </footer>
+    </main>
+</body>
+</html>
